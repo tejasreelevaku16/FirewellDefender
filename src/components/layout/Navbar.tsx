@@ -30,7 +30,7 @@ export function Navbar() {
               to={to}
               end={end}
               className={({ isActive }) =>
-                `inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium transition sm:flex-none ${
+                `inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm sm:gap-2 sm:px-3 font-medium transition sm:flex-none ${
                   isActive ? 'bg-defend/15 text-defend' : 'text-soft hover:bg-navy-light hover:text-mist'
                 }`
               }

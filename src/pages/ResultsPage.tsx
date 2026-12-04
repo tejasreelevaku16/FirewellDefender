@@ -36,7 +36,7 @@ export default function ResultsPage() {
       {lastResult.newBadges.length > 0 && (
         <section className="panel p-4 sm:p-5" aria-labelledby="new-badge-title">
           <h2 id="new-badge-title" className="mb-3 text-lg font-semibold">
-            Badge earned
+            Achievement unlocked
           </h2>
           <BadgeDisplay earned={progress.badges} highlight={lastResult.newBadges} />
         </section>

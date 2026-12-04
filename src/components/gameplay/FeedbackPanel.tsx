@@ -30,11 +30,12 @@ export function FeedbackPanel({ packet, answer, isLast, onNext }: Props) {
   return (
     <motion.section
       aria-label="Decision feedback"
-      className={`panel p-4 sm:p-5 ${ok ? 'border-defend/60' : 'border-threat/60'}`}
+      className={`panel relative overflow-hidden p-4 sm:p-5 ${ok ? 'border-defend/60' : 'border-threat/60'}`}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
     >
+      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${ok ? 'bg-defend' : 'bg-threat'}`} />
       <div role="status" aria-live="polite">
         <h2 className={`flex items-center gap-2 text-xl font-bold ${ok ? 'text-defend' : 'text-threat'}`}>
           {ok ? <CircleCheck className="h-6 w-6" aria-hidden="true" /> : <CircleX className="h-6 w-6" aria-hidden="true" />}
@@ -42,23 +43,18 @@ export function FeedbackPanel({ packet, answer, isLast, onNext }: Props) {
         </h2>
         <p className="mt-1 text-sm text-soft">{outcomeText[answer.outcome]}</p>
 
-        <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-          <div>
-            <dt className="label">Your decision</dt>
-            <dd className="mt-0.5 font-mono">{answer.decision}</dd>
-          </div>
-          <div>
-            <dt className="label">Expected</dt>
-            <dd className="mt-0.5 font-mono">{answer.expected}</dd>
-          </div>
-          <div>
-            <dt className="label">Score</dt>
-            <dd className="mt-0.5 font-mono">{sign(answer.scoreDelta)}</dd>
-          </div>
-          <div>
-            <dt className="label">Network health</dt>
-            <dd className="mt-0.5 font-mono">{answer.healthDelta === 0 ? 'No change' : `${answer.healthDelta}%`}</dd>
-          </div>
+        <dl className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+          {[
+            ['Your decision', answer.decision],
+            ['Expected', answer.expected],
+            ['Score', sign(answer.scoreDelta)],
+            ['Network health', answer.healthDelta === 0 ? 'No change' : `${answer.healthDelta}%`],
+          ].map(([label, value]) => (
+            <div key={label} className="rounded-lg border border-line bg-navy-deep/70 p-2.5">
+              <dt className="label">{label}</dt>
+              <dd className="mt-0.5 font-mono">{value}</dd>
+            </div>
+          ))}
         </dl>
 
         <p className="mt-4 text-mist">{packet.explanation}</p>

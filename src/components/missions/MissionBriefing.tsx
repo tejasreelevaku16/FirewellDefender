@@ -1,6 +1,7 @@
 import { ArrowLeft, Play } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Mission } from '../../types/mission'
+import { DifficultyBadge } from './DifficultyBadge'
 
 interface Props {
   mission: Mission
@@ -18,11 +19,13 @@ export function MissionBriefing({ mission, onStart }: Props) {
       <p className="label text-defend">Mission briefing · Mission {mission.id}</p>
       <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{mission.title}</h1>
 
-      <dl className="mt-5 grid grid-cols-3 gap-3">
+      <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {facts.map(([label, value]) => (
-          <div key={label} className="rounded-lg border border-line bg-navy-deep p-3">
+          <div key={label} className="rounded-lg border border-line bg-navy-deep/70 p-3">
             <dt className="label">{label}</dt>
-            <dd className="mt-1 font-mono text-sm sm:text-base">{value}</dd>
+            <dd className="mt-1 font-mono text-sm sm:text-base">
+              {label === 'Difficulty' ? <DifficultyBadge level={mission.difficulty} showMeter /> : value}
+            </dd>
           </div>
         ))}
       </dl>

@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BookOpen, ListChecks, Play, RotateCcw, Target, Trophy, Zap } from 'lucide-react'
+import { BookOpen, Gauge, ListChecks, Play, RotateCcw, Target, Trophy, Zap } from 'lucide-react'
 import { ConfirmDialog } from '../components/common/ConfirmDialog'
-import { NetworkHealth } from '../components/dashboard/NetworkHealth'
 import { MissionOverview } from '../components/dashboard/MissionOverview'
+import { NetworkHealth } from '../components/dashboard/NetworkHealth'
+import { RecentAchievements } from '../components/dashboard/RecentAchievements'
 import { StatCard } from '../components/dashboard/StatCard'
 import { DashboardHeader } from '../components/layout/DashboardHeader'
+import { IntensityMeter } from '../components/missions/DifficultyBadge'
 import { BadgeDisplay } from '../components/results/BadgeDisplay'
 import { MISSIONS, TOTAL_MISSIONS, TOTAL_XP_AVAILABLE } from '../data/missions'
 import { getCompletionPercent, getNextMissionId, isGameComplete } from '../engine/missionManager'
@@ -18,9 +20,11 @@ export default function Dashboard() {
   const [confirmOpen, setConfirmOpen] = useState(false)
 
   const nextId = getNextMissionId(progress)
+  const nextMission = MISSIONS[nextId - 1]
   const complete = isGameComplete(progress)
   const { stats } = progress
   const accuracy = calculateAccuracy(stats.correctDecisions, stats.correctDecisions + stats.incorrectDecisions)
+  const percent = getCompletionPercent(progress)
 
   return (
     <div className="space-y-5">
@@ -36,7 +40,6 @@ export default function Dashboard() {
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <NetworkHealth health={progress.lastNetworkHealth} />
         <StatCard label="Player XP" value={`${progress.totalXP} XP`} hint={`of ${TOTAL_XP_AVAILABLE} available`} icon={Zap} />
         <StatCard
           label="Completed missions"
@@ -44,60 +47,82 @@ export default function Dashboard() {
           hint="Missions finished"
           icon={Trophy}
         />
-        <StatCard label="Current progress" value={`${getCompletionPercent(progress)}%`} hint="Game completion" icon={Target} />
+        <StatCard label="Current progress" value={`${percent}%`} hint="Game completion" icon={Target} progress={percent} />
+        <StatCard
+          label="Current difficulty"
+          value={complete ? 'All cleared' : nextMission.difficulty}
+          hint={complete ? 'Every level completed' : 'Level of your next mission'}
+          icon={Gauge}
+        />
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <button type="button" className="btn-primary sm:min-w-44" onClick={() => navigate(`/mission/${nextId}`)}>
-          <Play className="h-4 w-4" aria-hidden="true" /> Start Game
-        </button>
-        <Link to="/missions" className="btn-secondary">
-          <ListChecks className="h-4 w-4" aria-hidden="true" /> Missions
-        </Link>
-        <Link to="/how-to-play" className="btn-secondary">
-          <BookOpen className="h-4 w-4" aria-hidden="true" /> How to Play
-        </Link>
-        <button type="button" className="btn-ghost sm:ml-auto" onClick={() => setConfirmOpen(true)}>
-          <RotateCcw className="h-4 w-4" aria-hidden="true" /> Reset Progress
-        </button>
-      </div>
-      <p className="-mt-2 text-xs text-soft">
-        Start Game opens Mission {nextId}: {MISSIONS[nextId - 1].title}
-        {complete ? ' (replay)' : ''}.
-      </p>
+      <section className="panel flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between" aria-label="Start playing">
+        <div className="min-w-0">
+          <p className="label inline-flex items-center gap-2">
+            Next assignment {!complete && <IntensityMeter level={nextMission.difficulty} />}
+          </p>
+          <p className="mt-1 text-sm text-soft">
+            Start Game opens Mission {nextId}: {nextMission.title}
+            {complete ? ' (replay)' : ''}.
+          </p>
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <button type="button" className="btn-cta sm:min-w-52" onClick={() => navigate(`/mission/${nextId}`)}>
+            <Play className="h-5 w-5" aria-hidden="true" /> Start Game
+          </button>
+          <Link to="/missions" className="btn-secondary">
+            <ListChecks className="h-4 w-4" aria-hidden="true" /> Missions
+          </Link>
+          <Link to="/how-to-play" className="btn-secondary">
+            <BookOpen className="h-4 w-4" aria-hidden="true" /> How to Play
+          </Link>
+          <button type="button" className="btn-ghost" onClick={() => setConfirmOpen(true)}>
+            <RotateCcw className="h-4 w-4" aria-hidden="true" /> Reset Progress
+          </button>
+        </div>
+      </section>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <MissionOverview progress={progress} />
         </div>
-        <section className="panel p-4 sm:p-5" aria-labelledby="badges-title">
+        <div className="space-y-5">
+          <NetworkHealth health={progress.lastNetworkHealth} />
+          <RecentAchievements earned={progress.badges} />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <section className="panel p-4 sm:p-5 lg:col-span-1" aria-labelledby="badges-title">
           <h2 id="badges-title" className="mb-3 text-lg font-semibold">
             Badges
           </h2>
           <BadgeDisplay earned={progress.badges} />
         </section>
-      </div>
-
-      <section className="panel p-4 sm:p-5" aria-labelledby="stats-title">
-        <h2 id="stats-title" className="mb-3 text-lg font-semibold">
-          Player statistics
-        </h2>
-        <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-5">
-          {[
-            ['Missions played', stats.missionsAttempted],
-            ['Packets inspected', stats.packetsInspected],
-            ['Correct decisions', stats.correctDecisions],
-            ['Incorrect decisions', stats.incorrectDecisions],
-            ['Threats blocked', stats.threatsBlocked],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <dt className="label">{label}</dt>
-              <dd className="mt-1 font-mono text-lg">{value}</dd>
+        <section className="panel p-4 sm:p-5 lg:col-span-2 lg:self-start" aria-labelledby="stats-title">
+          <h2 id="stats-title" className="mb-3 text-lg font-semibold">
+            Player statistics
+          </h2>
+          <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+            {[
+              ['Missions played', stats.missionsAttempted],
+              ['Packets inspected', stats.packetsInspected],
+              ['Correct decisions', stats.correctDecisions],
+              ['Incorrect decisions', stats.incorrectDecisions],
+              ['Threats blocked', stats.threatsBlocked],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-lg border border-line bg-navy-deep/70 p-3">
+                <dt className="label">{label}</dt>
+                <dd className="mt-1 font-mono text-xl">{value}</dd>
+              </div>
+            ))}
+            <div className="rounded-lg border border-defend/30 bg-defend/[0.06] p-3">
+              <dt className="label">Overall accuracy</dt>
+              <dd className="mt-1 font-mono text-xl text-defend">{accuracy}%</dd>
             </div>
-          ))}
-        </dl>
-        <p className="mt-3 text-xs text-soft">Overall accuracy: {accuracy}%</p>
-      </section>
+          </dl>
+        </section>
+      </div>
 
       <ConfirmDialog
         open={confirmOpen}
