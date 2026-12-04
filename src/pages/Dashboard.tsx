@@ -56,7 +56,10 @@ export default function Dashboard() {
         />
       </div>
 
-      <section className="panel flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between" aria-label="Start playing">
+      <section
+        className="panel flex flex-col gap-4 border-defend/40 bg-defend/[0.04] p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between"
+        aria-label="Start playing"
+      >
         <div className="min-w-0">
           <p className="label inline-flex items-center gap-2">
             Next assignment {!complete && <IntensityMeter level={nextMission.difficulty} />}

@@ -30,7 +30,9 @@ export function FeedbackPanel({ packet, answer, isLast, onNext }: Props) {
   return (
     <motion.section
       aria-label="Decision feedback"
-      className={`panel relative overflow-hidden p-4 sm:p-5 ${ok ? 'border-defend/60' : 'border-threat/60'}`}
+      className={`panel relative overflow-hidden p-4 sm:p-5 ${
+        ok ? 'border-defend/60 bg-defend/[0.05]' : 'border-threat/60 bg-threat/[0.06]'
+      }`}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}

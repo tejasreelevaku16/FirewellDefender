@@ -10,9 +10,23 @@ interface Props {
   outcome?: DecisionOutcome
 }
 
-function Field({ label, children, tag }: { label: string; children: React.ReactNode; tag?: string }) {
+function Field({
+  label,
+  children,
+  tag,
+  highlight = false,
+}: {
+  label: string
+  children: React.ReactNode
+  tag?: string
+  highlight?: boolean
+}) {
   return (
-    <dl className="min-w-0 rounded-lg border border-line bg-navy-deep/80 p-3">
+    <dl
+      className={`min-w-0 rounded-lg border p-3 ${
+        highlight ? 'border-defend/40 bg-defend/[0.06]' : 'border-line bg-navy-deep/80'
+      }`}
+    >
       <dt className="label flex items-center justify-between gap-2">
         <span>{label}</span>
         {tag && <span className="rounded border border-line px-1.5 py-px text-[10px] normal-case tracking-normal">{tag}</span>}
@@ -81,25 +95,25 @@ export function PacketCard({ packet, decision, outcome }: Props) {
         {/* Source -> destination */}
         <div className="grid grid-cols-1 items-stretch gap-2 sm:grid-cols-[1fr_auto_1fr]">
           <Field label="Source IP" tag={getNetworkZone(packet.sourceIP)}>
-            <span className="font-mono text-lg sm:text-xl">{packet.sourceIP}</span>
+            <span className="font-mono text-xl font-semibold tracking-tight sm:text-2xl">{packet.sourceIP}</span>
           </Field>
           <div aria-hidden="true" className="flex items-center justify-center text-defend">
             <ArrowDown className="h-5 w-5 sm:hidden" />
             <ArrowRight className="hidden h-5 w-5 sm:block" />
           </div>
           <Field label="Destination IP" tag={getNetworkZone(packet.destinationIP)}>
-            <span className="font-mono text-lg sm:text-xl">{packet.destinationIP}</span>
+            <span className="font-mono text-xl font-semibold tracking-tight sm:text-2xl">{packet.destinationIP}</span>
           </Field>
         </div>
 
         {/* Port and protocol */}
         <div className="grid grid-cols-2 gap-2">
-          <Field label="Destination port" tag={service}>
-            <span className="font-mono text-lg sm:text-xl">{packet.destinationPort}</span>
+          <Field label="Destination port" tag={service} highlight>
+            <span className="font-mono text-xl font-semibold text-defend sm:text-2xl">{packet.destinationPort}</span>
           </Field>
-          <Field label="Protocol">
+          <Field label="Protocol" highlight>
             <span
-              className={`inline-flex rounded border px-2 py-0.5 font-mono text-lg sm:text-xl ${
+              className={`inline-flex rounded border px-2 py-0.5 font-mono text-xl font-semibold sm:text-2xl ${
                 packet.protocol === 'TCP' ? 'border-cyan-400/40 text-cyan-300' : 'border-violet-400/40 text-violet-300'
               }`}
             >
@@ -124,7 +138,9 @@ export function PacketCard({ packet, decision, outcome }: Props) {
           <dt className={`label flex items-center gap-1.5 ${decided ? (malicious ? 'text-threat' : 'text-defend') : 'text-warn'}`}>
             <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> Threat information
           </dt>
-          <dd className="mt-1.5 break-words text-base text-mist">{packet.threatInformation}</dd>
+          <dd className="mt-1.5 break-words text-base font-medium leading-relaxed text-mist sm:text-lg">
+            {packet.threatInformation}
+          </dd>
         </dl>
       </div>
     </motion.article>

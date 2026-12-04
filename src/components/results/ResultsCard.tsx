@@ -115,7 +115,13 @@ export function ResultsCard({ mission, outcome }: Props) {
             }`}
           >
             <dt className="label">{label}</dt>
-            <dd className="mt-1 font-mono text-xl font-semibold">{value}</dd>
+            <dd
+              className={`mt-1 font-mono text-xl font-semibold ${
+                label === 'Final score' ? 'text-2xl sm:text-3xl' : ''
+              } ${label === 'XP earned' && outcome.xpEarned > 0 ? 'text-defend' : ''}`}
+            >
+              {value}
+            </dd>
           </motion.div>
         ))}
       </dl>
